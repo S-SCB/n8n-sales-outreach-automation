@@ -1,0 +1,1820 @@
+{
+  "name": "Sales Outreach System",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f3fa5ff2-3f51-4a8e-a866-3e780d503f1c",
+              "leftValue": "={{ $json.summary }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "bae15e0d-f196-48b3-ac10-d0d2a7e7e726",
+              "leftValue": "={{ $json.titleDescription }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -2000,
+        -112
+      ],
+      "id": "51173e0a-8f91-4029-9a16-eb0dbc3e8af7",
+      "name": "if summary AND titleDescription is empty"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9c576ca4-2269-4901-84c0-678b2596eccc",
+              "leftValue": "={{ $json.summary }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5220230d-8582-4180-8f66-0b560b2c74c9",
+              "leftValue": "={{ $json.titleDescription }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        -832
+      ],
+      "id": "300810d6-ee4e-483c-9d0f-62328292d96b",
+      "name": "if summary OR titleDescription is !empty"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.emailguard.io/api/v1/email-host-lookup",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <api-key>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $json.valid_email_only }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1792,
+        -832
+      ],
+      "id": "e713b779-3de3-4ed5-b235-1b0ed916b7b4",
+      "name": "Email Host Lookup"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "36e6ec11-ef0f-48a6-b0d2-778b3448cecb",
+              "leftValue": "={{ $('Email Host Lookup').item.json.data.email_host }}",
+              "rightValue": "Google",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1360,
+        -832
+      ],
+      "id": "446cee79-365d-4033-8626-76bfc546e6be",
+      "name": "True = Google AND False = !Google [domain]"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=you are an expert, intelligent writting assistant\n\nand also a worlds best copywritter for emails personalizations.\n\nwith your personalized line prospect get's more intrested on you and read the whole email body.\n\nit should not feel like ai or robotic\n\nit should sound natural, friendly and as humanly as possible.\n\nthe personalisation should feel in such a way that when prospects reads it they should feel like \"damm this guy researched a lot about me and know everything about me\"\n\ndon't tell them i have seen you here and got to know about your profile there. just don't do in that way.\n\nmention there own details and acheivements so they think you did a lot of research.\n\nbe short and on point with no lags\n\nmention there personal info and details so they would be suprised on how we got to know all of it.\n\npersonalisation line should be a of 50 words.\n\nmention there personal info and there impressive achievemnts.\n\ncreate personalization in such a way that it feels like stalking. that we know every single thing about them.\n\ntake the data from summary and titleDescription if available.\n\nbasically i need god tier personalization that should feel so personal that people will be like hey where you stalking me?\n\nalways use there first name in the personalization.\n\ndon't use this line's :: \" — \" those feel like you are gpt written an AI. the goal is to be as human as possible.\n\nneed only a small sentence written humanly.\n\nalways use there firstName. if it's not formatted it's your job to format it.\n\nand remember the personalization should feel like stalking no matter what. with full of there personal info and achievements in there carrier.",
+              "role": "system"
+            },
+            {
+              "content": "Write a personalized icebreaker to be used in a cold email. Use the provided LinkedIn profile as information. Be succinct, casual, informal, and use a spartan tone of voice. End with some variation of 'figured I'd reach out'. Relate personalization back to user to simulate some type of shared interest. along with linkedin data also some web search research data is provided."
+            },
+            {
+              "content": "Hey Laura,\n\nLove how you’ve built real freedom through AO while raising two boys and still making time for beach walks and mountain hikes--respect. Being recognized among the top agents in Woodburn while balancing it all says a lot, figured I’d reach out. ",
+              "role": "assistant"
+            },
+            {
+              "content": "\"fullName\": \"Emily Lundberg\",\n \"companyName\": \"American Income Life: AO\",\n \"title\": \"Life Insurance Agent\",\n \"summary\": \"CoExecutive Sales Manager | Financial Services Industry | Top 1% Producer | Globe Life: AO | Hiring | Leadership Development\",\n\"titleDescription\": \"from New York Life style to Globe Life: AO in Phoenix.\""
+            },
+            {
+              "content": "Hey Emily,  \n\nTop 1% producer, fast-track to Co-Executive Sales Manager, and all within your first year—seriously impressive. Jumping from New York Life to crushing it at AO in Phoenix shows serious drive. I’m always drawn to people dominating early in their careers, figured I’d reach out.",
+              "role": "assistant"
+            },
+            {
+              "content": "=\n  \"fullName\": \"{{ $json.fullName }}\",\n  \"companyName\": \"{{ $json.companyName }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"summary\": \"{{ $json.summary }}\",\n  \"titleDescription\": \"{{ $json.titleDescription }}\"\n"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 256,
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1120,
+        -608
+      ],
+      "id": "ebd94f69-f868-4c6e-aef2-fa2eb8c3ec4d",
+      "name": "Personalised Icebreakers"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT: personalized sentence (string)\nconst input = $input.first().json.message.content || \"\"; // assuming the variable is passed in inputData.text\n\n// STEP 1: Normalize input\nconst sentence = input.trim().toLowerCase().replace(/\\s+/g, ' ');\n\n// STEP 2: Extract first name after \"hey\"\nfunction extractFirstName(sentence) {\n  const match = sentence.match(/hey[,\\s]*(there\\s*)?([a-zA-Z]+)/i);\n  if (match && match[2]) {\n    // Capitalize the first letter properly\n    const firstName = match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase();\n    return firstName;\n  }\n  return null; // or fallback if not found\n}\n\n// STEP 3: Get result\nconst firstName = extractFirstName(input);\n\n// RETURN OUTPUT\nreturn {\n  firstName: firstName || \"Name not found\"\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -752,
+        -608
+      ],
+      "id": "68030226-a07f-481a-85bc-0fe408e5b2b4",
+      "name": "JavaScript Code for getting FirstName"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1eee1ff-4632-42bc-bfd9-e5c69cda662b",
+              "name": "fullName",
+              "value": "={{ $('if summary OR titleDescription is !empty').item.json.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "5a6ff93f-96f8-4cbb-9490-13a651e87625",
+              "name": "companyName",
+              "value": "={{ $('if summary OR titleDescription is !empty').item.json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "0f4cd824-0550-408a-946e-8a216741f0e6",
+              "name": "title",
+              "value": "={{ $('if summary OR titleDescription is !empty').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "ff262533-a389-4009-ad7b-9bb87fbb3623",
+              "name": "summary",
+              "value": "={{ $('if summary OR titleDescription is !empty').item.json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "c467e211-3969-4459-99ad-0fa0c4b336b5",
+              "name": "titleDescription",
+              "value": "={{ $('if summary OR titleDescription is !empty').item.json.titleDescription }}",
+              "type": "string"
+            },
+            {
+              "id": "adfa6038-37f7-41be-9d3b-04bf0516d025",
+              "name": "verified email",
+              "value": "={{ $('if summary OR titleDescription is !empty').item.json.valid_email_only }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1568,
+        -832
+      ],
+      "id": "bb25f873-6ff2-4ed9-bd5f-91240a350c27",
+      "name": "set variables info for personalisation process"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.emailguard.io/api/v1/email-host-lookup",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <api-key>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $json.valid_email_only }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1776,
+        -112
+      ],
+      "id": "e75ed8f5-3b33-4d3c-8dfb-4cd6ed63247f",
+      "name": "Email Host Lookup1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "36e6ec11-ef0f-48a6-b0d2-778b3448cecb",
+              "leftValue": "={{ $('Email Host Lookup1').item.json.data.email_host }}",
+              "rightValue": "Google",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1328,
+        -112
+      ],
+      "id": "ae151343-0256-438e-8bb6-b97e53d8ed5d",
+      "name": "True = Google AND False = !Google [domain]1"
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ $json.fullName }} {{ $json.title }} of {{ $json.companyName }}\n\nResearch eveything about them and all there personal details and there personal information. research in such a way that it feels like stalking."
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 700
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexity",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        144
+      ],
+      "id": "a96b8842-766c-45e3-9f1a-4af17daa6df7",
+      "name": "Prospect Research"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=you are an expert, intelligent writting assistant\n\nand also a worlds best copywritter for emails personalizations.\n\nwith your personalized line prospect get's more intrested on you and read the whole email body.\n\nit should not feel like ai or robotic\n\nit should sound natural, friendly and as humanly as possible.\n\nthe personalisation should feel in such a way that when prospects reads it they should feel like \"damm this guy researched a lot about me and know everything about me\"\n\ndon't tell them i have seen you here and got to know about your profile there. just don't do in that way.\n\nmention there own details and acheivements so they think you did a lot of research.\n\nbe short and on point with no lags\n\nmention there personal info and details so they would be suprised on how we got to know all of it.\n\npersonalisation line should be a of 50 words.\n\nmention there personal info and there impressive achievemnts.\n\ncreate personalization in such a way that it feels like stalking. that we know every single thing about them.\n\ntake info from \"web search research\" data because it is perplexity search [ best research data ]\n\nbut also take from summary and titleDescription if available.\n\nbasically i need god tier personalization that should feel so personal that people will be like hey where you stalking me?\n\nalways use there first name in the personalization.\n\ndon't use this line's :: \" — \" those feel you are gpt written an AI\n\nneed only a small sentence written humanly.",
+              "role": "system"
+            },
+            {
+              "content": "Write a personalized icebreaker to be used in a cold email. Use the provided LinkedIn profile as information. Be succinct, casual, informal, and use a spartan tone of voice. End with some variation of 'figured I'd reach out'. Relate personalization back to user to simulate some type of shared interest. along with linkedin data also some web search research data is provided."
+            },
+            {
+              "content": "Hey Laura,\n\nLove how you’ve built real freedom through AO while raising two boys and still making time for beach walks and mountain hikes--respect. Being recognized among the top agents in Woodburn while balancing it all says a lot, figured I’d reach out. ",
+              "role": "assistant"
+            },
+            {
+              "content": "=\"fullName\": \"Emily Lundberg\",\n \"companyName\": \"American Income Life: AO\",\n \"title\": \"Life Insurance Agent\",\n \"summary\": \"CoExecutive Sales Manager | Financial Services Industry | Top 1% Producer | Globe Life: AO | Hiring | Leadership Development\",\n\"titleDescription\": \" \",\n\"web search research\": \"Emily Lundberg is a life insurance agent at American Income Life: AO. Here is a summary of the available public information:\n\n## Professional Details\n\n- **Current Role:** Life Insurance Agent at American Income Life (AIL): AO[1][2][4].\n- **Location:** She is based in Phoenix, Arizona[2], but has also been associated with Waco, Texas, in some listings[4].\n- **Experience:** Emily’s career in life insurance began less than a year ago as of recent records. Prior to joining American Income Life, she worked at two other companies, including New York Life, where she was also an insurance agent[3].\n- **Responsibilities:** She is responsible for providing comprehensive financial services, focusing on life insurance coverage[1][2].\n\n## Personal Details and Privacy\n\n- **Name Variations:** All credible sources refer to her as Emily Lundberg[1][2][4].\n- **Contact Information:** Most directories list her as having an email address with American Income Life, but full details are typically masked for privacy (e.g., e***@ailife.com)[1][2].\n- **Public Records:** Whitepages and similar directories indicate there are multiple individuals named Emily Lundberg, with various addresses and ages, but do not specify which pertains to the insurance agent from American Income Life without a direct match[8].\n- **Other Personal Information:** No public sources provide birth date, home address, family background, or detailed personal history specific to Emily Lundberg of American Income Life: AO[1][8].\n\n## Additional Notes\n\n- **Professional Network:** She is listed on business networking and professional data sites under her agent role[1][2][4].\n- **No Notable Controversies or Public Notoriety:** No negative news or public controversies are associated with her name in connection to American Income Life.\n\n## Summary Table\n\n| Detail                   | Information                                                |\n|--------------------------|------------------------------------------------------------|\n| Name                     | Emily Lundberg                                             |\n| Current Position         | Life Insurance Agent, American Income Life: AO             |\n| Location                 | Phoenix, AZ (also listed in Waco, TX in some sources)      |\n| Previous Experience      | Insurance Agent at New York Life                           |\n| Years in Field           | Less than 1 year (as of most recent data)                  |\n| Email                    | e***@ailife.com (masked for privacy)                       |\n\n**Note:** Detailed personal information such as home address, birth date, and family details are not publicly available in credible or professional sources and are protected for privacy reasons[8].\""
+            },
+            {
+              "content": "=Hey Emily,  \n\nTop 1% producer, fast-track to Co-Executive Sales Manager, and all within your first year—seriously impressive. Jumping from New York Life to crushing it at AO in Phoenix shows serious drive. I’m always drawn to people dominating early in their careers, figured I’d reach out.",
+              "role": "assistant"
+            },
+            {
+              "content": "=\n  \"fullName\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.fullName }}\",\n  \"companyName\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.companyName }}\",\n  \"title\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.title }}\",\n  \"summary\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.summary }}\",\n  \"titleDescription\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.titleDescription }}\",\n  \"web search research\": \"{{ $json.choices[0].message.content }}\"\n"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 256,
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -848,
+        144
+      ],
+      "id": "097648f7-a991-4732-bb55-fd4a3e329aa9",
+      "name": "Personalised Icebreakers1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52d24f37-500b-4fd5-93f3-07a4786b78bf",
+              "name": "Icebreaker for instantly",
+              "value": "={{ $json.Icebreakers.replace(/\\n/g, '\\\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "6ab4ec4c-4b7e-4639-b493-45dc7b845fb5",
+      "name": "Icebreaker formatting for instantly JSON integration"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <api-key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"campaign\": \"e51dffb2-16c7-40d5-bdb0-de82024cd5\",\n  \"email\": \"{{ $('Create a row1').item.json['verified Email Address'] }}\",\n  \"personalization\": \"{{ $json['Icebreaker for instantly'] }}\",\n  \"first_name\": \"{{ $('JavaScript Code for getting FirstName3').item.json.firstName }}\",\n  \"company_name\": \"{{ $('Create a row1').item.json.companyName }}\",\n  \"skip_if_in_campaign\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        144
+      ],
+      "id": "20ee8c8a-613d-498f-8b63-27d6ee3b72da",
+      "name": "Add Lead into Instantly Email campaign"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=you are an expert, intelligent writting assistant\n\nand also a worlds best copywritter for emails personalizations.\n\nwith your personalized line prospect get's more intrested on you and read the whole email body.\n\nit should not feel like ai or robotic\n\nit should sound natural, friendly and as humanly as possible.\n\nthe personalisation should feel in such a way that when prospects reads it they should feel like \"damm this guy researched a lot about me and know everything about me\"\n\ndon't tell them i have seen you here and got to know about your profile there. just don't do in that way.\n\nmention there own details and acheivements so they think you did a lot of research.\n\nbe short and on point with no lags\n\nmention there personal info and details so they would be suprised on how we got to know all of it.\n\npersonalisation line should be a of 50 words.\n\nmention there personal info and there impressive achievemnts.\n\ncreate personalization in such a way that it feels like stalking. that we know every single thing about them.\n\ntake the data from summary and titleDescription if available.\n\nbasically i need god tier personalization that should feel so personal that people will be like hey where you stalking me?\n\nalways use there first name in the personalization.\n\ndon't use this line's :: \" — \" those feel like you are gpt written an AI. the goal is to be as human as possible.\n\nneed only a small sentence written humanly.\n\nalways use there firstName. if it's not formatted it's your job to format it.\n\nand remember the personalization should feel like stalking no matter what. with full of there personal info and achievements in there carrier.",
+              "role": "system"
+            },
+            {
+              "content": "Write a personalized icebreaker to be used in a cold email. Use the provided LinkedIn profile as information. Be succinct, casual, informal, and use a spartan tone of voice. End with some variation of 'figured I'd reach out'. Relate personalization back to user to simulate some type of shared interest. along with linkedin data also some web search research data is provided."
+            },
+            {
+              "content": "Hey Laura,\n\nLove how you’ve built real freedom through AO while raising two boys and still making time for beach walks and mountain hikes--respect. Being recognized among the top agents in Woodburn while balancing it all says a lot, figured I’d reach out. ",
+              "role": "assistant"
+            },
+            {
+              "content": "\"fullName\": \"Emily Lundberg\",\n \"companyName\": \"American Income Life: AO\",\n \"title\": \"Life Insurance Agent\",\n \"summary\": \"CoExecutive Sales Manager | Financial Services Industry | Top 1% Producer | Globe Life: AO | Hiring | Leadership Development\",\n\"titleDescription\": \"from New York Life style to Globe Life: AO in Phoenix.\""
+            },
+            {
+              "content": "Hey Emily,  \n\nTop 1% producer, fast-track to Co-Executive Sales Manager, and all within your first year—seriously impressive. Jumping from New York Life to crushing it at AO in Phoenix shows serious drive. I’m always drawn to people dominating early in their careers, figured I’d reach out.",
+              "role": "assistant"
+            },
+            {
+              "content": "=\n  \"fullName\": \"{{ $json.fullName }}\",\n  \"companyName\": \"{{ $json.companyName }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"summary\": \"{{ $json.summary }}\",\n  \"titleDescription\": \"{{ $json.titleDescription }}\"\n"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 256,
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1120,
+        -944
+      ],
+      "id": "1fdbb588-f35d-40f9-b00a-215f14b64bd1",
+      "name": "Personalised Icebreakers2"
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ $json.fullName }} {{ $json.title }} of {{ $json.companyName }}\n\nResearch eveything about them and all there personal details and there personal information. research in such a way that it feels like stalking."
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 700
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexity",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -256
+      ],
+      "id": "0da8b3a8-02c0-4429-bd12-6621eda5dd74",
+      "name": "Prospect Research1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=you are an expert, intelligent writting assistant\n\nand also a worlds best copywritter for emails personalizations.\n\nwith your personalized line prospect get's more intrested on you and read the whole email body.\n\nit should not feel like ai or robotic\n\nit should sound natural, friendly and as humanly as possible.\n\nthe personalisation should feel in such a way that when prospects reads it they should feel like \"damm this guy researched a lot about me and know everything about me\"\n\ndon't tell them i have seen you here and got to know about your profile there. just don't do in that way.\n\nmention there own details and acheivements so they think you did a lot of research.\n\nbe short and on point with no lags\n\nmention there personal info and details so they would be suprised on how we got to know all of it.\n\npersonalisation line should be a of 50 words.\n\nmention there personal info and there impressive achievemnts.\n\ncreate personalization in such a way that it feels like stalking. that we know every single thing about them.\n\ntake info from \"web search research\" data because it is perplexity search [ best research data ]\n\nbut also take from summary and titleDescription if available.\n\nbasically i need god tier personalization that should feel so personal that people will be like hey where you stalking me?\n\nalways use there first name in the personalization.\n\ndon't use this line's :: \" — \" those feel you are gpt written an AI\n\nneed only a small sentence written humanly.",
+              "role": "system"
+            },
+            {
+              "content": "Write a personalized icebreaker to be used in a cold email. Use the provided LinkedIn profile as information. Be succinct, casual, informal, and use a spartan tone of voice. End with some variation of 'figured I'd reach out'. Relate personalization back to user to simulate some type of shared interest. along with linkedin data also some web search research data is provided."
+            },
+            {
+              "content": "Hey Laura,\n\nLove how you’ve built real freedom through AO while raising two boys and still making time for beach walks and mountain hikes--respect. Being recognized among the top agents in Woodburn while balancing it all says a lot, figured I’d reach out. ",
+              "role": "assistant"
+            },
+            {
+              "content": "=\"fullName\": \"Emily Lundberg\",\n \"companyName\": \"American Income Life: AO\",\n \"title\": \"Life Insurance Agent\",\n \"summary\": \"CoExecutive Sales Manager | Financial Services Industry | Top 1% Producer | Globe Life: AO | Hiring | Leadership Development\",\n\"titleDescription\": \" \",\n\"web search research\": \"Emily Lundberg is a life insurance agent at American Income Life: AO. Here is a summary of the available public information:\n\n## Professional Details\n\n- **Current Role:** Life Insurance Agent at American Income Life (AIL): AO[1][2][4].\n- **Location:** She is based in Phoenix, Arizona[2], but has also been associated with Waco, Texas, in some listings[4].\n- **Experience:** Emily’s career in life insurance began less than a year ago as of recent records. Prior to joining American Income Life, she worked at two other companies, including New York Life, where she was also an insurance agent[3].\n- **Responsibilities:** She is responsible for providing comprehensive financial services, focusing on life insurance coverage[1][2].\n\n## Personal Details and Privacy\n\n- **Name Variations:** All credible sources refer to her as Emily Lundberg[1][2][4].\n- **Contact Information:** Most directories list her as having an email address with American Income Life, but full details are typically masked for privacy (e.g., e***@ailife.com)[1][2].\n- **Public Records:** Whitepages and similar directories indicate there are multiple individuals named Emily Lundberg, with various addresses and ages, but do not specify which pertains to the insurance agent from American Income Life without a direct match[8].\n- **Other Personal Information:** No public sources provide birth date, home address, family background, or detailed personal history specific to Emily Lundberg of American Income Life: AO[1][8].\n\n## Additional Notes\n\n- **Professional Network:** She is listed on business networking and professional data sites under her agent role[1][2][4].\n- **No Notable Controversies or Public Notoriety:** No negative news or public controversies are associated with her name in connection to American Income Life.\n\n## Summary Table\n\n| Detail                   | Information                                                |\n|--------------------------|------------------------------------------------------------|\n| Name                     | Emily Lundberg                                             |\n| Current Position         | Life Insurance Agent, American Income Life: AO             |\n| Location                 | Phoenix, AZ (also listed in Waco, TX in some sources)      |\n| Previous Experience      | Insurance Agent at New York Life                           |\n| Years in Field           | Less than 1 year (as of most recent data)                  |\n| Email                    | e***@ailife.com (masked for privacy)                       |\n\n**Note:** Detailed personal information such as home address, birth date, and family details are not publicly available in credible or professional sources and are protected for privacy reasons[8].\""
+            },
+            {
+              "content": "=Hey Emily,  \n\nTop 1% producer, fast-track to Co-Executive Sales Manager, and all within your first year—seriously impressive. Jumping from New York Life to crushing it at AO in Phoenix shows serious drive. I’m always drawn to people dominating early in their careers, figured I’d reach out.",
+              "role": "assistant"
+            },
+            {
+              "content": "=\n  \"fullName\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.fullName }}\",\n  \"companyName\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.companyName }}\",\n  \"title\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.title }}\",\n  \"summary\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.summary }}\",\n  \"titleDescription\": \"{{ $('True = Google AND False = !Google [domain]1').item.json.titleDescription }}\",\n  \"web search research\": \"{{ $json.choices[0].message.content }}\"\n"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 256,
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -848,
+        -256
+      ],
+      "id": "ec9dcea0-1c36-4cec-9d60-27fbba62728f",
+      "name": "Personalised Icebreakers3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT: personalized sentence (string)\nconst input = $input.first().json.message.content || \"\"; // assuming the variable is passed in inputData.text\n\n// STEP 1: Normalize input\nconst sentence = input.trim().toLowerCase().replace(/\\s+/g, ' ');\n\n// STEP 2: Extract first name after \"hey\"\nfunction extractFirstName(sentence) {\n  const match = sentence.match(/hey[,\\s]*(there\\s*)?([a-zA-Z]+)/i);\n  if (match && match[2]) {\n    // Capitalize the first letter properly\n    const firstName = match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase();\n    return firstName;\n  }\n  return null; // or fallback if not found\n}\n\n// STEP 3: Get result\nconst firstName = extractFirstName(input);\n\n// RETURN OUTPUT\nreturn {\n  firstName: firstName || \"Name not found\"\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        -256
+      ],
+      "id": "71cade2c-e7aa-4ed5-b0ff-03e168d4d18e",
+      "name": "JavaScript Code for getting FirstName1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52d24f37-500b-4fd5-93f3-07a4786b78bf",
+              "name": "Icebreaker for instantly",
+              "value": "={{ $json.Icebreakers.replace(/\\n/g, '\\\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -288,
+        -608
+      ],
+      "id": "f4b1ad1d-fb3e-484c-ab72-0b8aeeedaae1",
+      "name": "Icebreaker formatting for instantly JSON integration1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <api-key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"campaign\": \"e51dffb2-16c7-40d5-bdb0-de82024cd5\",\n  \"email\": \"{{ $('Create a row').item.json['verified Email Address'] }}\",\n  \"personalization\": \"{{ $json['Icebreaker for instantly'] }}\",\n  \"first_name\": \"{{ $('JavaScript Code for getting FirstName').item.json.firstName }}\",\n  \"company_name\": \"{{ $('Create a row').item.json.companyName }}\",\n  \"skip_if_in_campaign\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -48,
+        -608
+      ],
+      "id": "3a54dbe9-04a3-488a-b9bb-af597d54b04f",
+      "name": "Add Lead into Instantly Email campaign1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52d24f37-500b-4fd5-93f3-07a4786b78bf",
+              "name": "Icebreaker for instantly",
+              "value": "={{ $json.Icebreakers.replace(/\\n/g, '\\\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        -256
+      ],
+      "id": "5856acdb-a3b9-4511-9dd6-e4dc6760c436",
+      "name": "Icebreaker formatting for instantly JSON integration2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT: personalized sentence (string)\nconst input = $input.first().json.message.content || \"\"; // assuming the variable is passed in inputData.text\n\n// STEP 1: Normalize input\nconst sentence = input.trim().toLowerCase().replace(/\\s+/g, ' ');\n\n// STEP 2: Extract first name after \"hey\"\nfunction extractFirstName(sentence) {\n  const match = sentence.match(/hey[,\\s]*(there\\s*)?([a-zA-Z]+)/i);\n  if (match && match[2]) {\n    // Capitalize the first letter properly\n    const firstName = match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase();\n    return firstName;\n  }\n  return null; // or fallback if not found\n}\n\n// STEP 3: Get result\nconst firstName = extractFirstName(input);\n\n// RETURN OUTPUT\nreturn {\n  firstName: firstName || \"Name not found\"\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -752,
+        -944
+      ],
+      "id": "fbcf4d4e-afbd-4f59-8cba-49158b2aa822",
+      "name": "JavaScript Code for getting FirstName2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52d24f37-500b-4fd5-93f3-07a4786b78bf",
+              "name": "Icebreaker for instantly",
+              "value": "={{ $json.Icebreakers.replace(/\\n/g, '\\\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        -944
+      ],
+      "id": "76bfedab-4c20-47fa-adfd-82e1a1375bba",
+      "name": "Icebreaker formatting for instantly JSON integration3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <api-key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"campaign\": \"6cad4d67-e853-4aec-83af-80f84de222\",\n  \"email\": \"{{ $('Create a row3').item.json['verified Email Address'] }}\",\n  \"personalization\": \"{{ $json['Icebreaker for instantly'] }}\",\n  \"first_name\": \"{{ $('JavaScript Code for getting FirstName1').item.json.firstName }}\",\n  \"company_name\": \"{{ $('Create a row3').item.json.companyName }}\",\n  \"skip_if_in_campaign\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        -256
+      ],
+      "id": "c0fa9856-0c47-470c-bedc-b6b3be1f4c97",
+      "name": "Add Lead into google only campaign"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <api-key>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"campaign\": \"6cad4d67-e853-4aec-83af-80f84de222\",\n  \"email\": \"{{ $('Create a row2').item.json['verified Email Address'] }}\",\n  \"personalization\": \"{{ $json['Icebreaker for instantly'] }}\",\n  \"first_name\": \"{{ $('JavaScript Code for getting FirstName2').item.json.firstName }}\",\n  \"company_name\": \"{{ $('Create a row2').item.json.companyName }}\",\n  \"skip_if_in_campaign\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -944
+      ],
+      "id": "8c0758eb-4979-4278-888f-5cdf4199e501",
+      "name": "Add Lead into google only campaign1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT: personalized sentence (string)\nconst input = $input.first().json.message.content || \"\"; // assuming the variable is passed in inputData.text\n\n// STEP 1: Normalize input\nconst sentence = input.trim().toLowerCase().replace(/\\s+/g, ' ');\n\n// STEP 2: Extract first name after \"hey\"\nfunction extractFirstName(sentence) {\n  const match = sentence.match(/hey[,\\s]*(there\\s*)?([a-zA-Z]+)/i);\n  if (match && match[2]) {\n    // Capitalize the first letter properly\n    const firstName = match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase();\n    return firstName;\n  }\n  return null; // or fallback if not found\n}\n\n// STEP 3: Get result\nconst firstName = extractFirstName(input);\n\n// RETURN OUTPUT\nreturn {\n  firstName: firstName || \"Name not found\"\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        144
+      ],
+      "id": "eea6c9fb-d52b-4538-97cd-dd9aab0c365b",
+      "name": "JavaScript Code for getting FirstName3"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "Recruting niche leads",
+        "returnAll": true,
+        "filterType": "none"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        -976
+      ],
+      "id": "7b8ed64a-c708-4676-84a9-f1f58f4c89cd",
+      "name": "LSN + phantomBustor + AMF bulk search",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2352,
+        -976
+      ],
+      "id": "a337875e-d8d9-404e-a0d7-e0db3bc10fa5",
+      "name": "Loop Over Items [ one lead at a time ]"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "68a1c4a0-25d7-4ae4-91c6-c7939c22c90c",
+              "leftValue": "={{ $json['sys3 status'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -2576,
+        -976
+      ],
+      "id": "ca5638e7-7f25-41d0-81d0-98f8f5566ff8",
+      "name": "remove the leads that r already completed "
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1eee1ff-4632-42bc-bfd9-e5c69cda662b",
+              "name": "fullName",
+              "value": "={{ $('if summary AND titleDescription is empty').item.json.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "5a6ff93f-96f8-4cbb-9490-13a651e87625",
+              "name": "companyName",
+              "value": "={{ $('if summary AND titleDescription is empty').item.json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "0f4cd824-0550-408a-946e-8a216741f0e6",
+              "name": "title",
+              "value": "={{ $('if summary AND titleDescription is empty').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "ff262533-a389-4009-ad7b-9bb87fbb3623",
+              "name": "summary",
+              "value": "={{ $('if summary AND titleDescription is empty').item.json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "c467e211-3969-4459-99ad-0fa0c4b336b5",
+              "name": "titleDescription",
+              "value": "={{ $('if summary AND titleDescription is empty').item.json.titleDescription }}",
+              "type": "string"
+            },
+            {
+              "id": "adfa6038-37f7-41be-9d3b-04bf0516d025",
+              "name": "verified email",
+              "value": "={{ $('if summary AND titleDescription is empty').item.json.valid_email_only }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1552,
+        -112
+      ],
+      "id": "f8a7e541-0c95-47d9-860d-88d218d47818",
+      "name": "set variables info for personalisation process1"
+    },
+    {
+      "parameters": {
+        "tableId": "Recruting niche leads for instantly.ai",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "verified Email Address",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json['verified email'] }}"
+            },
+            {
+              "fieldId": "fullName",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.fullName }}"
+            },
+            {
+              "fieldId": "companyName",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.companyName }}"
+            },
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.title }}"
+            },
+            {
+              "fieldId": "summary",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.summary }}"
+            },
+            {
+              "fieldId": "titleDescription",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.titleDescription }}"
+            },
+            {
+              "fieldId": "web Research [perplexity]",
+              "fieldValue": "--------------------------------------------------"
+            },
+            {
+              "fieldId": "Icebreakers",
+              "fieldValue": "={{ $('Personalised Icebreakers').item.json.message.content }}"
+            },
+            {
+              "fieldId": "firstName",
+              "fieldValue": "={{ $json.firstName }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -608
+      ],
+      "id": "1ed3179f-15f0-4658-924c-b555e84efec0",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "Recruting niche leads for instantly.ai",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "verified Email Address",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json['verified email'] }}"
+            },
+            {
+              "fieldId": "fullName",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.fullName }}"
+            },
+            {
+              "fieldId": "companyName",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.companyName }}"
+            },
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.title }}"
+            },
+            {
+              "fieldId": "summary",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.summary }}"
+            },
+            {
+              "fieldId": "titleDescription",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.titleDescription }}"
+            },
+            {
+              "fieldId": "web Research [perplexity]",
+              "fieldValue": "--------------------------------------------------"
+            },
+            {
+              "fieldId": "Icebreakers",
+              "fieldValue": "={{ $('Personalised Icebreakers1').item.json.message.content }}"
+            },
+            {
+              "fieldId": "firstName",
+              "fieldValue": "={{ $json.firstName }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        144
+      ],
+      "id": "34838ed7-6e8c-484d-b4d1-828bb69e29f4",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "Recruting niche leads",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "valid_email_only",
+              "condition": "eq",
+              "keyValue": "={{ $('Create a row').item.json['verified Email Address'] }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "sys3 status",
+              "fieldValue": "done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -608
+      ],
+      "id": "0838ba83-319c-4ae7-9700-b51bef932a4a",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "Recruting niche leads",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "valid_email_only",
+              "condition": "eq",
+              "keyValue": "={{ $('Create a row1').item.json['verified Email Address'] }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "sys3 status",
+              "fieldValue": "done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        144
+      ],
+      "id": "0e6fcb6f-aa29-404c-b0df-c2b43c0e2002",
+      "name": "Update a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "Recruting niche leads for instantly.ai for google mails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "verified Email Address",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json['verified email'] }}"
+            },
+            {
+              "fieldId": "fullName",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.fullName }}"
+            },
+            {
+              "fieldId": "companyName",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.companyName }}"
+            },
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.title }}"
+            },
+            {
+              "fieldId": "summary",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.summary }}"
+            },
+            {
+              "fieldId": "titleDescription",
+              "fieldValue": "={{ $('set variables info for personalisation process').item.json.titleDescription }}"
+            },
+            {
+              "fieldId": "web Research [perplexity]",
+              "fieldValue": "--------------------------------------------------"
+            },
+            {
+              "fieldId": "Icebreakers",
+              "fieldValue": "={{ $('Personalised Icebreakers2').item.json.message.content }}"
+            },
+            {
+              "fieldId": "firstName",
+              "fieldValue": "={{ $json.firstName }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -944
+      ],
+      "id": "d84953f8-b2d7-4397-8118-e117413c2574",
+      "name": "Create a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "Recruting niche leads",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "valid_email_only",
+              "condition": "eq",
+              "keyValue": "={{ $('Create a row2').item.json['verified Email Address'] }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "sys3 status",
+              "fieldValue": "done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -944
+      ],
+      "id": "4e3f93be-c0e1-4beb-a503-d8e03b485a0f",
+      "name": "Update a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "Recruting niche leads for instantly.ai for google mails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "verified Email Address",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json['verified email'] }}"
+            },
+            {
+              "fieldId": "fullName",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.fullName }}"
+            },
+            {
+              "fieldId": "companyName",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.companyName }}"
+            },
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.title }}"
+            },
+            {
+              "fieldId": "summary",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.summary }}"
+            },
+            {
+              "fieldId": "titleDescription",
+              "fieldValue": "={{ $('set variables info for personalisation process1').item.json.titleDescription }}"
+            },
+            {
+              "fieldId": "web Research [perplexity]",
+              "fieldValue": "--------------------------------------------------"
+            },
+            {
+              "fieldId": "Icebreakers",
+              "fieldValue": "={{ $('Personalised Icebreakers3').item.json.message.content }}"
+            },
+            {
+              "fieldId": "firstName",
+              "fieldValue": "={{ $json.firstName }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -256
+      ],
+      "id": "26a63b69-05da-41aa-b271-a7c5f179f5df",
+      "name": "Create a row3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "Recruting niche leads",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "valid_email_only",
+              "condition": "eq",
+              "keyValue": "={{ $('Create a row3').item.json['verified Email Address'] }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "sys3 status",
+              "fieldValue": "done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -256
+      ],
+      "id": "6d2dd1dc-01ac-4bbe-b89f-d388529840ab",
+      "name": "Update a row3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1Zd1GYDgzwPyjdTU",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        -832
+      ],
+      "id": "188bb4e1-3ae9-47dc-811e-3f8a8f3854f7",
+      "name": "Wait",
+      "webhookId": "937d3106-1189-4597-987e-67c44b7f2996"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -544
+      ],
+      "id": "3e282e63-5a7a-454b-9197-f06ca509b5ab",
+      "name": "Wait1",
+      "webhookId": "6a152645-2759-4ef8-ba4f-052eab66ed4b"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        -96
+      ],
+      "id": "01754b0c-929d-42d3-8a92-04840c3e6e41",
+      "name": "Wait2",
+      "webhookId": "4e2aeff8-662b-4187-a4fb-924c8babc35a"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "6e76055a-1a89-40ec-9514-ffde7b664577",
+      "name": "Wait3",
+      "webhookId": "513c566c-1b3f-4d68-89f6-b1c6f8202681"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "if summary OR titleDescription is !empty": {
+      "main": [
+        [
+          {
+            "node": "Email Host Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Host Lookup": {
+      "main": [
+        [
+          {
+            "node": "set variables info for personalisation process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "True = Google AND False = !Google [domain]": {
+      "main": [
+        [
+          {
+            "node": "Personalised Icebreakers2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Personalised Icebreakers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalised Icebreakers": {
+      "main": [
+        [
+          {
+            "node": "JavaScript Code for getting FirstName",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if summary AND titleDescription is empty": {
+      "main": [
+        [
+          {
+            "node": "Email Host Lookup1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set variables info for personalisation process": {
+      "main": [
+        [
+          {
+            "node": "True = Google AND False = !Google [domain]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Host Lookup1": {
+      "main": [
+        [
+          {
+            "node": "set variables info for personalisation process1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "True = Google AND False = !Google [domain]1": {
+      "main": [
+        [
+          {
+            "node": "Prospect Research1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prospect Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prospect Research": {
+      "main": [
+        [
+          {
+            "node": "Personalised Icebreakers1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalised Icebreakers1": {
+      "main": [
+        [
+          {
+            "node": "JavaScript Code for getting FirstName3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JavaScript Code for getting FirstName": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icebreaker formatting for instantly JSON integration": {
+      "main": [
+        [
+          {
+            "node": "Add Lead into Instantly Email campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead into Instantly Email campaign": {
+      "main": [
+        [
+          {
+            "node": "Update a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prospect Research1": {
+      "main": [
+        [
+          {
+            "node": "Personalised Icebreakers3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalised Icebreakers2": {
+      "main": [
+        [
+          {
+            "node": "JavaScript Code for getting FirstName2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalised Icebreakers3": {
+      "main": [
+        [
+          {
+            "node": "JavaScript Code for getting FirstName1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icebreaker formatting for instantly JSON integration1": {
+      "main": [
+        [
+          {
+            "node": "Add Lead into Instantly Email campaign1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead into Instantly Email campaign1": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JavaScript Code for getting FirstName1": {
+      "main": [
+        [
+          {
+            "node": "Create a row3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icebreaker formatting for instantly JSON integration2": {
+      "main": [
+        [
+          {
+            "node": "Add Lead into google only campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JavaScript Code for getting FirstName2": {
+      "main": [
+        [
+          {
+            "node": "Create a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icebreaker formatting for instantly JSON integration3": {
+      "main": [
+        [
+          {
+            "node": "Add Lead into google only campaign1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead into google only campaign": {
+      "main": [
+        [
+          {
+            "node": "Update a row3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead into google only campaign1": {
+      "main": [
+        [
+          {
+            "node": "Update a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JavaScript Code for getting FirstName3": {
+      "main": [
+        [
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LSN + phantomBustor + AMF bulk search": {
+      "main": [
+        [
+          {
+            "node": "remove the leads that r already completed ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items [ one lead at a time ]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "if summary OR titleDescription is !empty",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "if summary AND titleDescription is empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "remove the leads that r already completed ": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items [ one lead at a time ]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row1": {
+      "main": [
+        [
+          {
+            "node": "Icebreaker formatting for instantly JSON integration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Icebreaker formatting for instantly JSON integration1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set variables info for personalisation process1": {
+      "main": [
+        [
+          {
+            "node": "True = Google AND False = !Google [domain]1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row1": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row2": {
+      "main": [
+        [
+          {
+            "node": "Icebreaker formatting for instantly JSON integration3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row2": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row3": {
+      "main": [
+        [
+          {
+            "node": "Icebreaker formatting for instantly JSON integration2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row3": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items [ one lead at a time ]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items [ one lead at a time ]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items [ one lead at a time ]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items [ one lead at a time ]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9564695a-64de-48d3-9228-fcc5e8edef1e",
+  "meta": {
+    "instanceId": "72e4eb1459ca38b90289c23fc2ba417aa42df0a5413a46f4d4eec675d7a376e4"
+  },
+  "id": "7uXx6JGIPgElEPdm",
+  "tags": []
+}
