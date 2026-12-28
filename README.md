@@ -102,7 +102,7 @@ Instantly.ai
 - Instantly.ai account with at least one active campaign
 
 ### Import
-1. Download `Sales_Outreach_System.json`
+1. Download `Sales Outreach System.json`
 2. In n8n, go to Workflows and click Import
 3. Select the JSON file
 4. Configure credentials for: Supabase, Perplexity, OpenAI, Instantly.ai
@@ -131,7 +131,7 @@ create table leads (
 
 ```
 n8n-sales-outreach-automation/
-├── Sales_Outreach_System.json    # n8n workflow export (import directly)
+├── Sales Outreach System.json    # n8n workflow export (import directly)
 └── README.md
 ```
 
